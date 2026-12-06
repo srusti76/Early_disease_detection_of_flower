@@ -11,12 +11,12 @@ A modular web application built with **Python Flask, SQLite (`flower_detection.d
 - `ml_predictor.py` — YOLO prediction integration returning category, confidence score, explanation, recommendation, and uncertainty handling.
 - `ml_model/` — YOLO classification training/evaluation (`train.py`) and image-quality checks (`features.py`).
 - `routes/` — Modular Flask blueprints (`dashboard_routes.py`, `inspection_routes.py`, `environment_routes.py`).
-- `templates/` & `static/` — Farmer-friendly green-and-white web UI (`index.html`, `css/style.css`, `js/app.js`).
+- `index.html` & `static/` — Farmer-friendly green-and-white web UI (`css/style.css`, `js/app.js`).
 - `tests/` — Automated unit and API integration tests (`test_app.py`).
 
 ## Quick Start
 
-1. Install dependencies (from `smart_flower_web/`):
+1. Install dependencies from the repository root:
    ```powershell
    pip install -r requirements.txt
    ```

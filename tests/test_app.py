@@ -56,7 +56,7 @@ class StubPredictor:
         }
 
 
-class SmartFlowerWebTests(unittest.TestCase):
+class FloraGuardTests(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
         root = Path(self.tmp.name)

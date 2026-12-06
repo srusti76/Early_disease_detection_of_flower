@@ -20,7 +20,7 @@ def create_app(test_config: dict | None = None, load_ml: bool = True) -> Flask:
     """Create and configure the Flask web application."""
     app = Flask(
         __name__,
-        template_folder="templates",
+        template_folder=".",
         static_folder="static",
     )
     CORS(app)
