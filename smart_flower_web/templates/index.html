@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FloraGuard — Smart Flower Infection Detection &amp; Monitoring</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">FG</div>
+        <div>
+          <h1>FloraGuard</h1>
+          <p>Flower Health Monitor</p>
+        </div>
+      </div>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <button class="nav-item active" data-tab="dashboard">Dashboard</button>
+        <button class="nav-item" data-tab="inspect">Image Inspection</button>
+        <button class="nav-item" data-tab="history">Inspection History</button>
+        <button class="nav-item" data-tab="environment">Environmental Monitoring</button>
+        <button class="nav-item" data-tab="alerts">
+          Alerts <span id="nav-alert-count" class="alert-pill hidden">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-note">
+        <strong>Multi-Crop Support</strong>
+        <p>Inspects flowers and diverse horticultural blossoms &amp; buds.</p>
+      </div>
+    </aside>
+
+    <main class="content">
+      <header class="page-header">
+        <div>
+          <h2 id="header-title">Dashboard</h2>
+          <p id="header-subtitle" class="muted">Overview of flower inspections, infection alerts, and field conditions</p>
+        </div>
+        <button class="btn btn-primary" data-jump="inspect">+ Inspect Flower Image</button>
+      </header>
+
+      <!-- 1. DASHBOARD -->
+      <section id="tab-dashboard" class="tab-panel active">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Total Images Inspected</span>
+            <strong class="kpi-number" id="kpi-total">0</strong>
+          </div>
+          <div class="kpi-card accent-green">
+            <span class="kpi-label">Healthy Flowers</span>
+            <strong class="kpi-number" id="kpi-healthy">0</strong>
+          </div>
+          <div class="kpi-card accent-amber">
+            <span class="kpi-label">Suspected Infections</span>
+            <strong class="kpi-number" id="kpi-suspected">0</strong>
+          </div>
+          <div class="kpi-card accent-red">
+            <span class="kpi-label">Visible Infections</span>
+            <strong class="kpi-number" id="kpi-visible">0</strong>
+          </div>
+          <div class="kpi-card accent-slate">
+            <span class="kpi-label">Uncertain Predictions</span>
+            <strong class="kpi-number" id="kpi-uncertain">0</strong>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head">
+              <h3>Classification Overview</h3>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="dashboard-chart"></canvas>
+              <div id="dashboard-chart-fallback" class="hidden"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Latest Alerts</h3>
+              <button class="link-btn" data-jump="alerts">View all</button>
+            </div>
+            <div id="dashboard-alerts" class="stack-list">
+              <p class="empty-msg">No infection alerts recorded yet.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Recent Inspection Activity</h3>
+            <button class="link-btn" data-jump="history">See full history</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Image</th>
+                  <th>Prediction</th>
+                  <th>Confidence</th>
+                  <th>Temp / Humidity</th>
+                  <th>Date &amp; Time</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-recent-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. IMAGE INSPECTION -->
+      <section id="tab-inspect" class="tab-panel">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head">
+              <h3>Upload Flower or Bud Image</h3>
+            </div>
+            <form id="inspect-form" class="form-stack">
+              <label class="dropzone" for="flower-file-input" id="dropzone">
+                <input type="file" id="flower-file-input" name="image" accept=".jpg,.jpeg,.png,.webp,.bmp" hidden />
+                <div id="preview-placeholder">
+                  <strong>Click to choose a flower image</strong>
+                  <span>or drag &amp; drop JPG, PNG, WEBP, or BMP (max 10 MB)</span>
+                </div>
+                <img id="image-preview" class="preview-img hidden" src="" alt="Selected flower preview" />
+              </label>
+
+              <div class="input-row">
+                <label>
+                  Temperature (°C, optional)
+                  <input type="number" id="inspect-temp" step="0.1" min="-20" max="80" placeholder="e.g. 24.5" />
+                </label>
+                <label>
+                  Relative Humidity (%, optional)
+                  <input type="number" id="inspect-hum" step="0.1" min="0" max="100" placeholder="e.g. 78.0" />
+                </label>
+              </div>
+
+              <div id="inspect-error" class="error-box hidden"></div>
+              <button type="submit" id="btn-submit-inspect" class="btn btn-primary btn-lg">
+                Analyse Flower Image
+              </button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Analysis Result</h3>
+            </div>
+            <div id="inspect-result-box" class="empty-msg">
+              Upload a flower or any other blossom/bud image and click <strong>Analyse Flower Image</strong> to view the prediction, confidence score, and recommendation.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. INSPECTION HISTORY -->
+      <section id="tab-history" class="tab-panel">
+        <div class="card">
+          <div class="filter-row">
+            <label>
+              Filter by Date
+              <input type="date" id="history-date" />
+            </label>
+            <label>
+              Filter by Category
+              <select id="history-prediction">
+                <option value="">All Categories</option>
+                <option value="Healthy">Healthy</option>
+                <option value="Suspected infection">Suspected infection</option>
+                <option value="Visible infection">Visible infection</option>
+                <option value="Natural ageing">Natural ageing</option>
+                <option value="Physical damage">Physical damage</option>
+                <option value="Uncertain">Uncertain</option>
+              </select>
+            </label>
+            <div class="filter-buttons">
+              <button id="btn-filter-history" class="btn btn-primary">Apply Filter</button>
+              <button id="btn-reset-history" class="btn btn-outline">Reset</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Image</th>
+                  <th>Prediction</th>
+                  <th>Confidence</th>
+                  <th>Temperature</th>
+                  <th>Humidity</th>
+                  <th>Date &amp; Time</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="history-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. ENVIRONMENTAL MONITORING -->
+      <section id="tab-environment" class="tab-panel">
+        <div class="advisory-banner">
+          <strong>Important Context:</strong> Temperature and humidity readings help understand conditions that may favour plant diseases, but they do <strong>not</strong> independently confirm infection. Always rely on visual flower inspection.
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head">
+              <h3>Record Temperature &amp; Humidity</h3>
+            </div>
+            <form id="env-form" class="form-stack">
+              <div class="input-row">
+                <label>
+                  Temperature (°C)
+                  <input type="number" id="env-temp-input" step="0.1" min="-20" max="80" required placeholder="e.g. 23.5" />
+                </label>
+                <label>
+                  Relative Humidity (%)
+                  <input type="number" id="env-hum-input" step="0.1" min="0" max="100" required placeholder="e.g. 74.0" />
+                </label>
+              </div>
+              <div id="env-form-msg" class="muted"></div>
+              <div class="button-group">
+                <button type="submit" class="btn btn-primary">Save Reading</button>
+                <button type="button" id="btn-env-sample" class="btn btn-outline">Generate Sample Data</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Latest Conditions</h3>
+            </div>
+            <div id="env-latest-box" class="kpi-mini-grid">
+              <p class="empty-msg">No environmental readings recorded yet.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head"><h3>Temperature History (°C)</h3></div>
+            <div class="chart-wrap">
+              <canvas id="temp-chart"></canvas>
+              <div id="temp-chart-fallback" class="hidden"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Relative Humidity History (%)</h3></div>
+            <div class="chart-wrap">
+              <canvas id="hum-chart"></canvas>
+              <div id="hum-chart-fallback" class="hidden"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>Environmental Log</h3></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Temperature</th>
+                  <th>Relative Humidity</th>
+                  <th>Source</th>
+                  <th>Date &amp; Time</th>
+                </tr>
+              </thead>
+              <tbody id="env-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. ALERTS -->
+      <section id="tab-alerts" class="tab-panel">
+        <div class="card">
+          <div class="card-head">
+            <h3>Flower Infection Alerts</h3>
+            <select id="alerts-status-filter" aria-label="Filter alerts by status">
+              <option value="">All Statuses</option>
+              <option value="Active">Active</option>
+              <option value="Reviewed">Reviewed</option>
+              <option value="Resolved">Resolved</option>
+            </select>
+          </div>
+          <div id="alerts-container" class="stack-list">
+            <p class="empty-msg">No alerts triggered yet.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Record Detail Modal -->
+  <div id="detail-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <button id="modal-close-btn" class="modal-close" aria-label="Close">&times;</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
