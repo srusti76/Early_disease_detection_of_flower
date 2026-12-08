@@ -22,7 +22,7 @@ A modular web application built with **Python Flask, SQLite (`flower_detection.d
    ```
 2. Train the YOLO classifier from the RosePixels archive (the trained checkpoint is required to start the app):
    ```powershell
-   python -m ml_model.train --dataset-zip "C:\Users\srusti\Downloads\RosePixels (1).zip"
+   python -m ml_model.train --dataset-zip.
    ```
    The trainer starts from pretrained Ultralytics `yolo11n-cls.pt` weights, makes a stratified train/validation split, and temporarily prepares resized images in YOLO's classification folder format. It saves the best checkpoint to `ml_model/artifacts/yolo_rose_classifier.pt` and held-out metrics to `ml_model/artifacts/model_metrics.json`. The RosePixels folders map to app categories as `FRESH` -> `Healthy`, `DRY` -> `Natural ageing`, and `DISEASED` -> `Visible infection`.
 
